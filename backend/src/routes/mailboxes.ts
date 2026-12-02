@@ -70,7 +70,7 @@ router.get('/nylas/callback', async (req, res) => {
   try {
     const grant = await exchangeCodeForGrant(code);
     // Reuse existing mailbox record for this grantId or email so reconnecting doesn't leave duplicate rows
-    await Mailbox.findOneAndUpdate(
+    const mailbox = await Mailbox.findOneAndUpdate(
       { $or: [{ grantId: grant.grantId }, { email: grant.email }] },
       {
         $set: {
@@ -85,6 +85,13 @@ router.get('/nylas/callback', async (req, res) => {
       },
       { upsert: true, new: true }
     );
+
+    // Clean up any leftover disconnected duplicates for the same email
+    await Mailbox.deleteMany({
+      email: grant.email,
+      _id: { $ne: mailbox._id },
+      status: 'disconnected',
+    });
 
     res.redirect(`${env.frontendUrl}/mailboxes?connected=1`);
   } catch (err) {

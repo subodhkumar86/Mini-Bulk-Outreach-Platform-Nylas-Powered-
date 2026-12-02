@@ -27,6 +27,21 @@ interface DashboardStats {
   connectedMailboxes: number;
   queuedJobs: number;
   dryRun: boolean;
+  recentSends?: Array<{
+    _id: string;
+    toEmail: string;
+    subject: string;
+    stepNumber: number;
+    dryRun: boolean;
+    sentAt: string;
+  }>;
+  recentReplies?: Array<{
+    _id: string;
+    fromEmail: string;
+    subject: string;
+    classification: string;
+    receivedAt: string;
+  }>;
 }
 
 export default function HomePage() {
@@ -230,6 +245,62 @@ export default function HomePage() {
             </div>
           );
         })}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-sm font-semibold text-slate-900">Recent Sent Emails</h2>
+            <Link href="/jobs" className="text-xs text-indigo-600 hover:underline">
+              View Jobs →
+            </Link>
+          </div>
+          {!stats?.recentSends?.length ? (
+            <div className="text-xs text-slate-400 py-4">No emails sent yet.</div>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {stats.recentSends.map((s) => (
+                <div key={s._id} className="py-2.5 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-xs font-medium text-slate-900 truncate">{s.toEmail}</div>
+                    <div className="text-xs text-slate-500 truncate">
+                      Step {s.stepNumber} · {s.subject}
+                    </div>
+                  </div>
+                  <span className="text-[11px] text-slate-400 shrink-0">
+                    {s.dryRun ? 'DRY_RUN' : new Date(s.sentAt).toLocaleTimeString()}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-sm font-semibold text-slate-900">Recent Replies</h2>
+            <Link href="/inbox" className="text-xs text-indigo-600 hover:underline">
+              Open Inbox →
+            </Link>
+          </div>
+          {!stats?.recentReplies?.length ? (
+            <div className="text-xs text-slate-400 py-4">No replies received yet.</div>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {stats.recentReplies.map((r) => (
+                <div key={r._id} className="py-2.5 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-xs font-medium text-slate-900 truncate">{r.fromEmail}</div>
+                    <div className="text-xs text-slate-500 truncate">{r.subject}</div>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 shrink-0">
+                    {r.classification}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xs">

@@ -18,6 +18,7 @@ interface MailboxItem {
 export default function MailboxesPage() {
   const [mailboxes, setMailboxes] = useState<MailboxItem[]>([]);
   const [nylasConfigured, setNylasConfigured] = useState(true);
+  const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
@@ -37,6 +38,14 @@ export default function MailboxesPage() {
   };
 
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('connected') === '1') {
+        setNotice('Mailbox connected successfully via Nylas OAuth.');
+      } else if (params.get('error')) {
+        setError(params.get('error') || 'OAuth failed');
+      }
+    }
     loadMailboxes();
   }, []);
 
@@ -91,6 +100,12 @@ export default function MailboxesPage() {
         </div>
       )}
 
+      {notice && (
+        <div className="mb-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-700">
+          {notice}
+        </div>
+      )}
+
       {error && (
         <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
           {error}
@@ -132,7 +147,19 @@ export default function MailboxesPage() {
                     </span>
                   </td>
                   <td className="px-4 py-3 text-slate-600">
-                    {mb.sentToday} / {mb.dailyLimit}
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-medium w-12">
+                        {mb.sentToday} / {mb.dailyLimit}
+                      </span>
+                      <div className="w-24 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-indigo-600 rounded-full"
+                          style={{
+                            width: `${Math.min(100, Math.round((mb.sentToday / Math.max(1, mb.dailyLimit)) * 100))}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
                   </td>
                   <td className="px-4 py-3 text-right">
                     {mb.status === 'connected' ? (

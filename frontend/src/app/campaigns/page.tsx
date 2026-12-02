@@ -102,6 +102,16 @@ export default function CampaignsPage() {
     }
   };
 
+  const handleDelete = async (id: string) => {
+    setError('');
+    try {
+      await apiFetch(`/api/campaigns/${id}`, { method: 'DELETE' });
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete campaign');
+    }
+  };
+
   return (
     <AppShell>
       <div className="flex items-center justify-between mb-6">
@@ -292,13 +302,21 @@ export default function CampaignsPage() {
                       {c.status}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="px-4 py-3 text-right space-x-3">
                     <Link
                       href={`/campaigns/${c._id}`}
                       className="text-indigo-600 hover:underline font-medium text-xs"
                     >
                       Manage →
                     </Link>
+                    {c.status !== 'active' && (
+                      <button
+                        onClick={() => handleDelete(c._id)}
+                        className="text-slate-400 hover:text-red-600 text-xs font-medium"
+                      >
+                        Delete
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}

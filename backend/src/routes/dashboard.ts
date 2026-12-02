@@ -21,6 +21,8 @@ router.get('/stats', requireAuth, async (_req, res) => {
     activeCampaigns,
     connectedMailboxes,
     queuedJobs,
+    recentSends,
+    recentReplies,
   ] = await Promise.all([
     Prospect.countDocuments(),
     SentMessage.countDocuments({ dryRun: false }),
@@ -31,6 +33,8 @@ router.get('/stats', requireAuth, async (_req, res) => {
     Campaign.countDocuments({ status: 'active' }),
     Mailbox.countDocuments({ status: 'connected' }),
     SendJob.countDocuments({ status: 'queued' }),
+    SentMessage.find().sort({ sentAt: -1 }).limit(5).select('toEmail subject stepNumber dryRun sentAt').lean(),
+    InboundReply.find().sort({ receivedAt: -1 }).limit(5).select('fromEmail subject classification receivedAt').lean(),
   ]);
 
   res.json({
@@ -45,6 +49,8 @@ router.get('/stats', requireAuth, async (_req, res) => {
     connectedMailboxes,
     queuedJobs,
     dryRun: env.dryRun,
+    recentSends,
+    recentReplies,
   });
 });
 

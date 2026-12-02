@@ -290,4 +290,25 @@ router.post('/:id/resume', requireAuth, async (req, res) => {
   res.json({ campaign });
 });
 
+router.delete('/:id', requireAuth, async (req, res) => {
+  const campaign = await Campaign.findById(req.params.id);
+  if (!campaign) {
+    res.status(404).json({ error: 'Campaign not found' });
+    return;
+  }
+  if (campaign.status === 'active') {
+    res.status(400).json({ error: 'Pause the campaign before deleting it' });
+    return;
+  }
+
+  await Promise.all([
+    Prospect.deleteMany({ campaignId: campaign._id }),
+    SendJob.deleteMany({ campaignId: campaign._id }),
+    SentMessage.deleteMany({ campaignId: campaign._id }),
+    campaign.deleteOne(),
+  ]);
+
+  res.json({ deleted: true });
+});
+
 export default router;
