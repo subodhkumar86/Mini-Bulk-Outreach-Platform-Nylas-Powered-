@@ -12,6 +12,7 @@ import { MailboxDailyUsage } from '../src/models/MailboxDailyUsage.js';
 import { Prospect } from '../src/models/Prospect.js';
 import { SendJob } from '../src/models/SendJob.js';
 import { SentMessage } from '../src/models/SentMessage.js';
+import { User } from '../src/models/User.js';
 import { WebhookEvent } from '../src/models/WebhookEvent.js';
 import * as nylasService from '../src/services/nylasService.js';
 import { claimNextSendJob, processClaimedJob } from '../src/worker/sendWorker.js';
@@ -39,6 +40,7 @@ beforeEach(async () => {
     SentMessage.deleteMany({}),
     InboundReply.deleteMany({}),
     WebhookEvent.deleteMany({}),
+    User.deleteMany({}),
   ]);
   vi.restoreAllMocks();
 });
@@ -52,6 +54,23 @@ async function loginAndGetToken(): Promise<string> {
 }
 
 describe('Outreach Platform End-to-End Integration', () => {
+  it('allows registering a new user account and logging in', async () => {
+    const regRes = await request(app).post('/api/auth/register').send({
+      name: 'Subodh Kumar',
+      email: 'subodh.new@example.com',
+      password: 'password123',
+    });
+    expect(regRes.status).toBe(201);
+    expect(regRes.body.token).toBeTruthy();
+
+    const loginRes = await request(app).post('/api/auth/login').send({
+      email: 'subodh.new@example.com',
+      password: 'password123',
+    });
+    expect(loginRes.status).toBe(200);
+    expect(loginRes.body.token).toBeTruthy();
+  });
+
   it('protects API routes and allows operator login', async () => {
     const unauth = await request(app).get('/api/campaigns');
     expect(unauth.status).toBe(401);
