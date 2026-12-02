@@ -161,7 +161,7 @@ export default function MailboxesPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="px-4 py-3 text-right space-x-3">
                     {mb.status === 'connected' ? (
                       <button
                         onClick={() => handleDisconnect(mb._id)}
@@ -170,12 +170,20 @@ export default function MailboxesPage() {
                         Disconnect
                       </button>
                     ) : (
-                      <button
-                        onClick={() => handleDelete(mb._id)}
-                        className="text-slate-500 hover:text-red-600 text-xs font-medium"
-                      >
-                        Remove
-                      </button>
+                      <>
+                        <button
+                          onClick={handleConnectNylas}
+                          className="text-indigo-600 hover:text-indigo-800 text-xs font-medium"
+                        >
+                          Connect
+                        </button>
+                        <button
+                          onClick={() => handleDelete(mb._id)}
+                          className="text-slate-500 hover:text-red-600 text-xs font-medium"
+                        >
+                          Remove
+                        </button>
+                      </>
                     )}
                   </td>
                 </tr>
