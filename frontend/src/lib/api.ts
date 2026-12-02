@@ -5,12 +5,21 @@ export function getToken(): string | null {
   return localStorage.getItem('outreach_token');
 }
 
-export function setToken(token: string): void {
+export function setToken(token: string, email?: string): void {
   localStorage.setItem('outreach_token', token);
+  if (email) {
+    localStorage.setItem('outreach_email', email);
+  }
+}
+
+export function getUserEmail(): string | null {
+  if (typeof window === 'undefined') return null;
+  return localStorage.getItem('outreach_email');
 }
 
 export function clearToken(): void {
   localStorage.removeItem('outreach_token');
+  localStorage.removeItem('outreach_email');
 }
 
 export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {

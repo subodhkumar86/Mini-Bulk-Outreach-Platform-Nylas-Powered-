@@ -1,9 +1,10 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BarChart3, Inbox, ListChecks, LogOut, Mail, Send, Zap } from 'lucide-react';
-import { clearToken } from '@/lib/api';
+import { clearToken, getUserEmail } from '@/lib/api';
 
 const NAV_ITEMS = [
   { href: '/', label: 'Dashboard', icon: BarChart3 },
@@ -15,6 +16,11 @@ const NAV_ITEMS = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+
+  useEffect(() => {
+    setUserEmail(getUserEmail());
+  }, []);
 
   const handleLogout = () => {
     clearToken();
@@ -54,7 +60,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             );
           })}
         </nav>
-        <div className="p-3 border-t border-slate-800/80">
+        <div className="p-3 border-t border-slate-800/80 space-y-1">
+          {userEmail && (
+            <div className="px-3.5 py-1.5 text-xs text-slate-400 truncate" title={userEmail}>
+              Signed in as <span className="text-slate-200 font-medium">{userEmail}</span>
+            </div>
+          )}
           <button
             onClick={handleLogout}
             className="w-full flex items-center gap-3 px-3.5 py-2 rounded-lg text-sm text-slate-400 hover:bg-slate-900 hover:text-white transition-colors"

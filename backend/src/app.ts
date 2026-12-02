@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
+import mongoose from 'mongoose';
 import { env } from './config/env.js';
 import authRouter from './routes/auth.js';
 import campaignsRouter from './routes/campaigns.js';
@@ -27,7 +28,12 @@ export function createApp() {
   app.use(express.json({ limit: '2mb' }));
 
   app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', dryRun: env.dryRun, timestamp: new Date().toISOString() });
+    res.json({
+      status: 'ok',
+      db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+      dryRun: env.dryRun,
+      timestamp: new Date().toISOString(),
+    });
   });
 
   app.use('/api/auth', authRouter);

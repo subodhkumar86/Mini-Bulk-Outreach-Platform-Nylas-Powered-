@@ -162,19 +162,28 @@ export default function CampaignsPage() {
             </div>
             <div>
               <label className="block text-xs font-medium text-slate-700 mb-1">Sender Mailbox</label>
-              <select
-                required
-                value={mailboxId}
-                onChange={(e) => setMailboxId(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
-              >
-                <option value="">Select connected mailbox...</option>
-                {mailboxes.map((m) => (
-                  <option key={m._id} value={m._id}>
-                    {m.email}
-                  </option>
-                ))}
-              </select>
+              {mailboxes.length === 0 ? (
+                <div className="px-3 py-2 border border-amber-200 bg-amber-50 rounded-lg text-xs text-amber-800">
+                  No connected mailbox found.{' '}
+                  <Link href="/mailboxes" className="underline font-semibold">
+                    Connect one first →
+                  </Link>
+                </div>
+              ) : (
+                <select
+                  required
+                  value={mailboxId}
+                  onChange={(e) => setMailboxId(e.target.value)}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                >
+                  <option value="">Select connected mailbox...</option>
+                  {mailboxes.map((m) => (
+                    <option key={m._id} value={m._id}>
+                      {m.email}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
           </div>
 

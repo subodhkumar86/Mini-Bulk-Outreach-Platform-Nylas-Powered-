@@ -89,11 +89,11 @@ export default function HomePage() {
     try {
       const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
       const payload = authMode === 'register' ? { name, email, password } : { email, password };
-      const res = await apiFetch<{ token: string }>(endpoint, {
+      const res = await apiFetch<{ token: string; operator?: { email?: string } }>(endpoint, {
         method: 'POST',
         body: JSON.stringify(payload),
       });
-      setToken(res.token);
+      setToken(res.token, res.operator?.email || email);
       setAuthed(true);
       loadStats();
     } catch (err) {
