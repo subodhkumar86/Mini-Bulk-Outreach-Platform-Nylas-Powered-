@@ -66,6 +66,7 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
   const [activeTab, setActiveTab] = useState<'prospects' | 'sent' | 'steps'>('prospects');
   const [prospectSearch, setProspectSearch] = useState('');
   const [prospectStatusFilter, setProspectStatusFilter] = useState('');
+  const [previewVars, setPreviewVars] = useState(true);
   const [csvText, setCsvText] = useState('');
   const [importReport, setImportReport] = useState<ImportReport | null>(null);
   const [message, setMessage] = useState('');
@@ -457,16 +458,49 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
 
       {activeTab === 'steps' && (
         <div className="space-y-3">
-          {campaign.steps.map((s) => (
-            <div key={s.stepNumber} className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
-              <div className="flex justify-between text-xs font-semibold text-slate-700 mb-1">
-                <span>Step {s.stepNumber}</span>
-                <span>Delay: {s.delayMinutes} min</span>
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-slate-500">
+              {previewVars
+                ? `Previewing with ${prospects[0]?.email || 'sample prospect (Aisha Khan / Northwind Labs)'}`
+                : 'Showing raw template variables'}
+            </span>
+            <button
+              type="button"
+              onClick={() => setPreviewVars((v) => !v)}
+              className="text-xs font-medium text-indigo-600 hover:underline"
+            >
+              {previewVars ? 'Show Raw Templates' : 'Preview Rendered'}
+            </button>
+          </div>
+          {campaign.steps.map((s) => {
+            const sample = prospects[0] || {
+              firstName: 'Aisha',
+              lastName: 'Khan',
+              email: 'aisha@northwind.example',
+              company: 'Northwind Labs',
+              title: 'Head of Growth',
+            };
+            const render = (txt: string) =>
+              previewVars
+                ? txt
+                    .replace(/\{\{\s*firstName\s*\}\}/g, sample.firstName || '')
+                    .replace(/\{\{\s*lastName\s*\}\}/g, sample.lastName || '')
+                    .replace(/\{\{\s*email\s*\}\}/g, sample.email || '')
+                    .replace(/\{\{\s*company\s*\}\}/g, sample.company || '')
+                    .replace(/\{\{\s*title\s*\}\}/g, sample.title || '')
+                : txt;
+
+            return (
+              <div key={s.stepNumber} className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
+                <div className="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                  <span>Step {s.stepNumber}</span>
+                  <span>Delay: {s.delayMinutes} min</span>
+                </div>
+                <div className="text-sm font-medium text-slate-900">{render(s.subject)}</div>
+                <div className="text-xs text-slate-600 mt-1 whitespace-pre-line">{render(s.body)}</div>
               </div>
-              <div className="text-sm font-medium text-slate-900">{s.subject}</div>
-              <div className="text-xs text-slate-600 mt-1 whitespace-pre-line">{s.body}</div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

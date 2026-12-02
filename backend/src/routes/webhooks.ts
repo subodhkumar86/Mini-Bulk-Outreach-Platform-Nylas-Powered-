@@ -1,10 +1,16 @@
 import crypto from 'crypto';
 import express, { Router } from 'express';
 import { requireAuth } from '../middleware/auth.js';
+import { WebhookEvent } from '../models/WebhookEvent.js';
 import { verifyNylasWebhookSignature } from '../services/nylasService.js';
 import { processNylasWebhook, type NylasWebhookPayload } from '../services/webhookService.js';
 
 const router = Router();
+
+router.get('/logs', requireAuth, async (_req, res) => {
+  const events = await WebhookEvent.find().sort({ processedAt: -1 }).limit(100).lean();
+  res.json({ events });
+});
 
 // Authenticated local/demo simulator for testing inbound reply matching & sequence stop
 router.post('/simulate-reply', requireAuth, express.json(), async (req, res) => {
