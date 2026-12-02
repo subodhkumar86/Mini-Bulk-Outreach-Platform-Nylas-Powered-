@@ -51,6 +51,29 @@ export default function InboxPage() {
     );
   });
 
+  const handleExportCsv = () => {
+    const escape = (val: string) => `"${(val || '').replace(/"/g, '""')}"`;
+    const header = 'fromEmail,campaign,step,classification,subject,body,receivedAt';
+    const rows = filtered.map((r) =>
+      [
+        escape(r.fromEmail),
+        escape(r.campaignId?.name || ''),
+        String(r.matchedStepNumber ?? ''),
+        r.classification,
+        escape(r.subject),
+        escape(r.body),
+        new Date(r.receivedAt).toISOString(),
+      ].join(',')
+    );
+    const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'outreach-replies.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <AppShell>
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
@@ -58,13 +81,22 @@ export default function InboxPage() {
           <h1 className="text-2xl font-bold text-slate-900">Inbox</h1>
           <p className="text-sm text-slate-500">Matched campaign replies and classifications</p>
         </div>
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search sender or content..."
-          className="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white w-64"
-        />
+        <div className="flex items-center gap-2">
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search sender or content..."
+            className="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white w-64"
+          />
+          <button
+            onClick={handleExportCsv}
+            disabled={filtered.length === 0}
+            className="px-3 py-2 border border-slate-300 rounded-lg text-xs font-medium bg-white hover:bg-slate-50 disabled:opacity-50"
+          >
+            Export CSV
+          </button>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-2 mb-5">

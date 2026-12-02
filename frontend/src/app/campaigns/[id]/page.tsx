@@ -64,6 +64,8 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
   const [prospects, setProspects] = useState<ProspectItem[]>([]);
   const [sentMessages, setSentMessages] = useState<SentMessageItem[]>([]);
   const [activeTab, setActiveTab] = useState<'prospects' | 'sent' | 'steps'>('prospects');
+  const [prospectSearch, setProspectSearch] = useState('');
+  const [prospectStatusFilter, setProspectStatusFilter] = useState('');
   const [csvText, setCsvText] = useState('');
   const [importReport, setImportReport] = useState<ImportReport | null>(null);
   const [message, setMessage] = useState('');
@@ -327,6 +329,26 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
 
       {activeTab === 'prospects' && (
         <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
+          <div className="p-3 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+            <input
+              type="text"
+              value={prospectSearch}
+              onChange={(e) => setProspectSearch(e.target.value)}
+              placeholder="Search name, email, or company..."
+              className="px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white w-64"
+            />
+            <select
+              value={prospectStatusFilter}
+              onChange={(e) => setProspectStatusFilter(e.target.value)}
+              className="px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white"
+            >
+              <option value="">All Statuses</option>
+              <option value="pending">pending</option>
+              <option value="active">active</option>
+              <option value="replied">replied</option>
+              <option value="completed">completed</option>
+            </select>
+          </div>
           {prospects.length === 0 ? (
             <div className="p-8 text-center text-sm text-slate-500">
               No prospects imported yet. Use the CSV importer above.
@@ -345,7 +367,18 @@ export default function CampaignDetailPage({ params }: { params: Promise<{ id: s
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
-                {prospects.map((p) => (
+                {prospects
+                  .filter((p) => {
+                    if (prospectStatusFilter && p.status !== prospectStatusFilter) return false;
+                    if (!prospectSearch.trim()) return true;
+                    const q = prospectSearch.toLowerCase();
+                    return (
+                      p.email.toLowerCase().includes(q) ||
+                      `${p.firstName} ${p.lastName}`.toLowerCase().includes(q) ||
+                      (p.company || '').toLowerCase().includes(q)
+                    );
+                  })
+                  .map((p) => (
                   <tr key={p._id} className="hover:bg-slate-50/60">
                     <td className="px-4 py-2.5 font-medium text-slate-900">
                       {p.firstName} {p.lastName}

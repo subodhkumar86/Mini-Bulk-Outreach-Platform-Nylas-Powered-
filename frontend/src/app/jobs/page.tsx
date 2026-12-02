@@ -51,6 +51,11 @@ export default function JobsPage() {
     await load(statusFilter);
   };
 
+  const handleRunTick = async () => {
+    await apiFetch('/api/jobs/tick', { method: 'POST' });
+    await load(statusFilter);
+  };
+
   return (
     <AppShell>
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
@@ -68,6 +73,12 @@ export default function JobsPage() {
             />
             Auto-refresh (3s)
           </label>
+          <button
+            onClick={handleRunTick}
+            className="px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white"
+          >
+            Process Due Jobs
+          </button>
           <button
             onClick={() => load(statusFilter)}
             className="px-3 py-1.5 border border-slate-300 rounded-lg text-xs font-medium bg-white hover:bg-slate-50"

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { requireAuth } from '../middleware/auth.js';
 import { SendJob } from '../models/SendJob.js';
+import { runWorkerTick } from '../worker/sendWorker.js';
 
 const router = Router();
 
@@ -63,6 +64,11 @@ router.post('/:id/retry', requireAuth, async (req, res) => {
   await job.save();
 
   res.json({ job });
+});
+
+router.post('/tick', requireAuth, async (_req, res) => {
+  const processed = await runWorkerTick('manual-api-tick');
+  res.json({ processed });
 });
 
 export default router;
