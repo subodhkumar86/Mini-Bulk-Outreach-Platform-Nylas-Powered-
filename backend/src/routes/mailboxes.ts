@@ -69,10 +69,12 @@ router.get('/nylas/callback', async (req, res) => {
 
   try {
     const grant = await exchangeCodeForGrant(code);
+    // Reuse existing mailbox record for this grantId or email so reconnecting doesn't leave duplicate rows
     await Mailbox.findOneAndUpdate(
-      { grantId: grant.grantId },
+      { $or: [{ grantId: grant.grantId }, { email: grant.email }] },
       {
         $set: {
+          grantId: grant.grantId,
           email: grant.email,
           provider: grant.provider,
           status: 'connected',
@@ -104,6 +106,20 @@ router.post('/:id/disconnect', requireAuth, async (req, res) => {
   await mailbox.save();
 
   res.json({ mailbox });
+});
+
+router.delete('/:id', requireAuth, async (req, res) => {
+  const mailbox = await Mailbox.findById(req.params.id);
+  if (!mailbox) {
+    res.status(404).json({ error: 'Mailbox not found' });
+    return;
+  }
+  if (mailbox.status === 'connected') {
+    res.status(400).json({ error: 'Disconnect the mailbox before removing it' });
+    return;
+  }
+  await mailbox.deleteOne();
+  res.json({ deleted: true });
 });
 
 export default router;

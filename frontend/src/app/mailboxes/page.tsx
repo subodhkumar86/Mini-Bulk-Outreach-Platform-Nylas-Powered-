@@ -60,6 +60,16 @@ export default function MailboxesPage() {
     }
   };
 
+  const handleDelete = async (id: string) => {
+    setError('');
+    try {
+      await apiFetch(`/api/mailboxes/${id}`, { method: 'DELETE' });
+      await loadMailboxes();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Delete failed');
+    }
+  };
+
   return (
     <AppShell>
       <div className="flex items-center justify-between mb-6">
@@ -125,12 +135,19 @@ export default function MailboxesPage() {
                     {mb.sentToday} / {mb.dailyLimit}
                   </td>
                   <td className="px-4 py-3 text-right">
-                    {mb.status === 'connected' && (
+                    {mb.status === 'connected' ? (
                       <button
                         onClick={() => handleDisconnect(mb._id)}
                         className="text-red-600 hover:text-red-800 text-xs font-medium"
                       >
                         Disconnect
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => handleDelete(mb._id)}
+                        className="text-slate-500 hover:text-red-600 text-xs font-medium"
+                      >
+                        Remove
                       </button>
                     )}
                   </td>
